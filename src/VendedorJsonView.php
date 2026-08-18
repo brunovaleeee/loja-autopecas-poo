@@ -45,9 +45,12 @@ class VendedorJsonView {
     /**
      * Versão RESUMIDA: usada na listagem GET /api/vendedores.
      * Cada item da lista é um array simples (leve, rápido para o app).
+     * Inclui o 'id' do banco, necessário para a página web navegar
+     * até o detalhe (ex.: /api/vendedor/3).
      */
-    public function renderizarResumo(Vendedor $v): array {
+    public function renderizarResumo(Vendedor $v, int $id): array {
         return [
+            'id'       => $id,
             'nome'     => $v->getNome(),
             'cidade'   => $v->getCidade(),
             'telefone' => $v->getTelefone(),

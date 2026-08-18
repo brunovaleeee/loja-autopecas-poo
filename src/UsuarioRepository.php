@@ -124,8 +124,10 @@ class UsuarioRepository {
     }
 
     /**
-     * SELECT (lista): retorna TODOS os vendedores da tabela,
-     * já convertidos em objetos Vendedor (array de objetos).
+     * SELECT (lista): retorna TODOS os vendedores da tabela, já
+     * convertidos em objetos Vendedor, junto com o ID do banco.
+     *
+     * Retorna: lista de ['id' => int, 'vendedor' => Vendedor]
      */
     public function buscarVendedores(): array {
         $stmt = $this->pdo->prepare(
@@ -135,9 +137,25 @@ class UsuarioRepository {
 
         $vendedores = [];
         foreach ($stmt->fetchAll() as $linha) {
-            $vendedores[] = $this->buscarVendedorPorId((int) $linha['id']);
+            $vendedores[] = [
+                'id'       => (int) $linha['id'],
+                'vendedor' => $this->buscarVendedorPorId((int) $linha['id']),
+            ];
         }
 
         return $vendedores;
+    }
+
+    /**
+     * Verifica se um e-mail já está cadastrado (usado pelo seed
+     * para não duplicar registros quando executado mais de uma vez).
+     */
+    public function emailJaCadastrado(string $email): bool {
+        $stmt = $this->pdo->prepare(
+            'SELECT COUNT(*) FROM usuarios WHERE email = :email'
+        );
+        $stmt->execute([':email' => $email]);
+
+        return (int) $stmt->fetchColumn() > 0;
     }
 }

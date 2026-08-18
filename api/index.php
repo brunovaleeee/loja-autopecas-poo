@@ -52,9 +52,10 @@ function responderJSON(mixed $dados, int $codigoHttp = 200): never {
 try {
     /* ---------------- GET /api/vendedores (listagem) ---------------- */
     if ($metodo === 'GET' && ($partes[1] ?? '') === 'vendedores') {
+        $itens = $repo->buscarVendedores();
         $resumos = array_map(
-            fn (Vendedor $v) => $view->renderizarResumo($v),
-            $repo->buscarVendedores()
+            fn (array $item) => $view->renderizarResumo($item['vendedor'], $item['id']),
+            $itens
         );
 
         responderJSON([
@@ -75,8 +76,9 @@ try {
             );
         }
 
-        // A VIEW transforma o objeto em JSON para o aplicativo:
-        responderJSON(json_decode($view->renderizar($vendedor), true));
+        // A VIEW já aplica as flags de formatação (pretty print + acentos):
+        echo $view->renderizar($vendedor);
+        exit;
     }
 
     /* ---------------- POST /api/vendedor (cadastro) ---------------- */

@@ -26,6 +26,13 @@ $exemplos = [
 ];
 
 foreach ($exemplos as [$nome, $idade, $cidade, $telefone, $email, $senha]) {
+    // Idempotência: se o e-mail já existe (execução anterior do seed),
+    // pulamos — evita duplicar registros ao rodar o seed duas vezes.
+    if ($repo->emailJaCadastrado($email)) {
+        echo "Já cadastrado (skip): '{$nome}' ({$email})\n";
+        continue;
+    }
+
     // 1. Monta a ENTIDADE (herança: Vendedor usa Usuario como base);
     $vendedor = new Vendedor($nome, $idade, $cidade, $telefone, $email);
 
