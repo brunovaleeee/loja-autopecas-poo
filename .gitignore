@@ -1,0 +1,11 @@
+# Banco de dados local (gerado em tempo de execução)
+database/
+*.db
+
+# Ferramentas e SO
+.vscode/
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log

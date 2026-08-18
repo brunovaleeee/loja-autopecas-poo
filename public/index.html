@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoPeças Express — Consulta de Vendedores (API REST)</title>
+    <style>
+        /* ============ Estilo simples da página de demonstração ============ */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body   { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f4f6f9; padding: 24px; }
+        header { background: #1e3a5f; color: #fff; padding: 20px 24px; border-radius: 8px; margin-bottom: 20px; }
+        header h1 { font-size: 20px; }
+        header p { font-size: 13px; opacity: .85; margin-top: 4px; }
+        main   { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        section { background: #fff; border-radius: 8px; padding: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+        h2     { font-size: 15px; color: #1e3a5f; margin-bottom: 12px; }
+        button { background: #1e3a5f; color: #fff; border: 0; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+        button:hover { background: #2c5484; }
+        input, select { width: 100%; padding: 7px; margin: 4px 0 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 13px; }
+        label  { font-size: 12px; color: #555; }
+        pre    { background: #0f172a; color: #7ee787; padding: 12px; border-radius: 6px; overflow: auto; font-size: 12px; max-height: 320px; }
+        ul     { list-style: none; }
+        li     { padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 6px; font-size: 13px; cursor: pointer; }
+        li:hover { background: #f0f6ff; }
+        small  { color: #888; font-size: 11px; }
+        .req   { color: #64748b; font-size: 11px; margin-bottom: 8px; display: block; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>AutoPeças Express — Simulação Web da API REST</h1>
+        <p>A página consome a API PHP (herança em ação) e exibe os dados dos vendedores no formato JSON.</p>
+    </header>
+
+    <main>
+        <!-- ======== Painel 1: listagem da API ======== -->
+        <section>
+            <h2>GET /api/vendedores</h2>
+            <small class="req">Clique em um vendedor para ver o detalhe via GET /api/vendedor/{id}</small>
+            <button onclick="listarVendedores()">Listar vendedores do banco</button>
+            <ul id="lista"></ul>
+        </section>
+
+        <!-- ======== Painel 2: detalhe / cadastro ======== -->
+        <section>
+            <h2>GET /api/vendedor/{id} + POST /api/vendedor</h2>
+
+            <label for="ids">ID do vendedor (detalhe):</label>
+            <input type="number" id="ids" value="1" min="1" placeholder="Ex.: 1">
+            <button onclick="detalharVendedor()">Buscar detalhe</button>
+
+            <hr style="margin:14px 0; border:none; border-top:1px dashed #ddd;">
+
+            <h2 style="margin-bottom:4px;">Cadastrar novo vendedor (POST)</h2>
+            <label>Nome</label>
+            <input id="f-nome" value="Ana Beatriz" placeholder="Nome">
+            <label>Idade</label>
+            <input id="f-idade" value="28" type="number" placeholder="Idade">
+            <label>Cidade</label>
+            <input id="f-cidade" value="Curitiba" placeholder="Cidade">
+            <label>Telefone</label>
+            <input id="f-telefone" value="041 99800 1122" placeholder="Telefone">
+            <label>E-mail</label>
+            <input id="f-email" value="ana@autopecas.com" placeholder="E-mail">
+            <label>Senha</label>
+            <input id="f-senha" value="Segredo#123" type="password" placeholder="Senha">
+            <button onclick="cadastrarVendedor()" style="margin-top:6px;">Cadastrar vendedor</button>
+
+            <hr style="margin:14px 0; border:none; border-top:1px dashed #ddd;">
+
+            <h2 style="margin-bottom:4px;">Resposta da API (JSON)</h2>
+            <pre id="resposta">{"status":"aguardando","dica":"Execute uma ação no painel acima"}</pre>
+        </section>
+    </main>
+
+    <script>
+        const BASE = '/api';
+
+        async function requisicao(url, opcoes = {}) {
+            // Faz o fetch e exibe a resposta crua no painel JSON.
+            const resposta = await fetch(url, opcoes);
+            const corpo = await resposta.json();
+            document.getElementById('resposta').textContent =
+                JSON.stringify(corpo, null, 4);
+            return corpo;
+        }
+
+        async function listarVendedores() {
+            const dados = await requisicao(`${BASE}/vendedores`);
+            const lista = document.getElementById('lista');
+            lista.innerHTML = '';
+            (dados.vendedores || []).forEach(v => {
+                const item = document.createElement('li');
+                item.textContent = `#${v.id} — ${v.nome} · ${v.cidade} · ${v.telefone}`;
+                item.onclick = () => detalharVendedor(v.id);
+                lista.appendChild(item);
+            });
+        }
+
+        async function detalharVendedor(id = null) {
+            const alvo = id ?? document.getElementById('ids').value;
+            await requisicao(`${BASE}/vendedor/${alvo}`);
+        }
+
+        async function cadastrarVendedor() {
+            const corpo = {
+                nome:     document.getElementById('f-nome').value,
+                idade:    parseInt(document.getElementById('f-idade').value, 10),
+                cidade:   document.getElementById('f-cidade').value,
+                telefone: document.getElementById('f-telefone').value,
+                email:    document.getElementById('f-email').value,
+                senha:    document.getElementById('f-senha').value
+            };
+            await requisicao(`${BASE}/vendedor`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(corpo)
+            });
+        }
+
+        // Carrega a listagem assim que a página abre.
+        listarVendedores();
+    </script>
+</body>
+</html>
