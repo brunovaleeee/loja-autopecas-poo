@@ -31,8 +31,9 @@ php parte1_script_original.php
 # (opcional) popula o banco SQLite com vendedores de exemplo
 php tests/seed.php
 
-# sobe o servidor embutido (entrada: raiz do projeto)
-php -S 127.0.0.1:8000 router.php
+# sobe o servidor embutido. O -t public aponta a pasta pública:
+# sem ele, a raiz (/) devolve 404, pois o index.html fica em public/.
+php -S 127.0.0.1:8000 -t public router.php
 ```
 
 No navegador: <http://127.0.0.1:8000> (página de simulação)
@@ -63,5 +64,5 @@ Resultado esperado: `RESULTADO FINAL: APROVADO (5/5 verificações)`.
 
 ## Requisitos
 
-- PHP 8.0+ com extensão `pdo_sqlite` (inclusa na distribuição padrão do Windows/Linux)
+- **PHP 8.1 ou superior**, com a extensão `pdo_sqlite` (inclusa na distribuição padrão do Windows/Linux). O arquivo `api/index.php` usa o tipo de retorno `never`, disponível a partir do PHP 8.1.
 - Nenhum servidor de banco externo — o SQLite é um arquivo (`database/loja.db`)

@@ -86,15 +86,34 @@ try {
         // Lê o corpo da requisição (JSON enviado pelo app/navegador):
         $entrada = json_decode(file_get_contents('php://input'), true);
 
-        // Validação mínima dos campos obrigatórios:
+        // Validação dos campos obrigatórios.
+        // Usamos isset()+string vazia (e não empty()), porque empty() considera
+        // o número 0 como "vazio" e recusaria uma idade legítima igual a zero.
         $obrigatorios = ['nome', 'idade', 'cidade', 'telefone', 'email', 'senha'];
         foreach ($obrigatorios as $campo) {
-            if (empty($entrada[$campo])) {
+            if (!isset($entrada[$campo]) || $entrada[$campo] === '') {
                 responderJSON(
                     ['status' => 'erro', 'mensagem' => "Campo obrigatório ausente: $campo"],
                     422
                 );
             }
+        }
+
+        // O e-mail precisa ter formato válido (422 = dado mal formado).
+        if (!filter_var($entrada['email'], FILTER_VALIDATE_EMAIL)) {
+            responderJSON(
+                ['status' => 'erro', 'mensagem' => 'E-mail em formato inválido'],
+                422
+            );
+        }
+
+        // Regra de negócio: não podem existir dois vendedores com o mesmo
+        // e-mail (409 = conflito com um recurso que já existe).
+        if ($repo->emailJaCadastrado($entrada['email'])) {
+            responderJSON(
+                ['status' => 'erro', 'mensagem' => 'Já existe um vendedor cadastrado com este e-mail'],
+                409
+            );
         }
 
         // Monta a ENTIDADE com os dados recebidos:

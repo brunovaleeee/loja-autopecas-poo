@@ -82,5 +82,11 @@ class Usuario {
     public function getNome(): string       { return $this->nome; }
     public function getIdade(): int         { return $this->idade; }
     public function getCidade(): string     { return $this->cidade; }
+
+    /**
+     * O Repository precisa gravar o hash na coluna senha_hash, por isso
+     * este getter é público. Ele expõe apenas o hash, nunca a senha
+     * digitada — que deixa de existir no sistema logo após definirSenha().
+     */
     public function getSenhaHash(): string  { return $this->senhaHash; }
 }

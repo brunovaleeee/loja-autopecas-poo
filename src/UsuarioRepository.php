@@ -108,17 +108,29 @@ class UsuarioRepository {
             return null;
         }
 
-        // Reconstrói o objeto a partir da linha do banco:
+        return $this->montarVendedor($linha);
+    }
+
+    /**
+     * HIDRATAÇÃO: transforma uma linha do banco em um objeto Vendedor.
+     * Fica isolado num método próprio porque a busca por ID e a listagem
+     * precisam exatamente do mesmo trabalho — escrever duas vezes seria
+     * repetir código, o mesmo motivo que justificou a herança.
+     *
+     * Os casts (string) nos campos não são enfeite: com
+     * declare(strict_types=1), uma coluna com valor nulo quebraria o
+     * construtor com TypeError. O cast normaliza o valor vindo do SQLite.
+     */
+    private function montarVendedor(array $linha): Vendedor {
         $vendedor = new Vendedor(
-            $linha['nome'],
-            (int) $linha['idade'],
-            $linha['cidade'],
-            $linha['telefone'],
-            $linha['email']
+            (string) $linha['nome'],
+            (int)    $linha['idade'],
+            (string) $linha['cidade'],
+            (string) $linha['telefone'],
+            (string) $linha['email']
         );
 
-        // O hash volta também (nunca a senha original):
-        $vendedor->carregarSenhaHash($linha['senha_hash']);
+        $vendedor->carregarSenhaHash((string) $linha['senha_hash']);
 
         return $vendedor;
     }
@@ -136,10 +148,10 @@ class UsuarioRepository {
         $stmt->execute([':cargo' => 'Vendedor']);
 
         $vendedores = [];
-        foreach ($stmt->fetchAll() as $linha) {
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $linha) {
             $vendedores[] = [
                 'id'       => (int) $linha['id'],
-                'vendedor' => $this->buscarVendedorPorId((int) $linha['id']),
+                'vendedor' => $this->montarVendedor($linha),
             ];
         }
 
